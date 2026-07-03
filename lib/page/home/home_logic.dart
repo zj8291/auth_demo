@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:auth_demo/helper/auth_helper.dart';
 import 'package:auth_demo/helper/hive_helper.dart';
 import 'package:auth_demo/manager/user_manager.dart';
 import 'package:flutter/foundation.dart';
@@ -87,6 +88,42 @@ class HomeLogic extends GetxController {
     );
     state.codeController.clear();
     state.inputCode.value = '';
+  }
+
+  Future<void> onTapFaceVerify() async {
+    if (state.isFaceAuthenticating.value) {
+      return;
+    }
+
+    state.isFaceAuthenticating.value = true;
+    state.faceVerifySuccess.value = null;
+    state.faceVerifyMessage.value = '';
+
+    try {
+      final result = await AuthHelper.instance.verifyFace();
+      state.faceVerifySuccess.value = result.success;
+      state.faceVerifyMessage.value = result.message;
+    } finally {
+      state.isFaceAuthenticating.value = false;
+    }
+  }
+
+  Future<void> onTapFingerprintVerify() async {
+    if (state.isFingerprintAuthenticating.value) {
+      return;
+    }
+
+    state.isFingerprintAuthenticating.value = true;
+    state.fingerprintVerifySuccess.value = null;
+    state.fingerprintVerifyMessage.value = '';
+
+    try {
+      final result = await AuthHelper.instance.verifyFingerprint();
+      state.fingerprintVerifySuccess.value = result.success;
+      state.fingerprintVerifyMessage.value = result.message;
+    } finally {
+      state.isFingerprintAuthenticating.value = false;
+    }
   }
 
   @override

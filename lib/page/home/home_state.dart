@@ -9,6 +9,14 @@ class HomeState {
   RxString inputCode = "".obs;
   TextEditingController codeController = TextEditingController();
 
+  RxnBool faceVerifySuccess = RxnBool();
+  RxString faceVerifyMessage = ''.obs;
+  RxBool isFaceAuthenticating = false.obs;
+
+  RxnBool fingerprintVerifySuccess = RxnBool();
+  RxString fingerprintVerifyMessage = ''.obs;
+  RxBool isFingerprintAuthenticating = false.obs;
+
   HomeState() {
     ///Initialize variables
   }

@@ -154,7 +154,79 @@ class HomePage extends StatelessWidget {
           }
           return Text("还未验证", style: TextStyle(color: Colors.grey));
         }),
+        Divider(),
+        SizedBox(height: 20),
+        _biometricVerifySection(
+          icon: Icons.face,
+          title: '人脸识别验证',
+          buttonText: '验证人脸',
+          isAuthenticating: state.isFaceAuthenticating,
+          verifySuccess: state.faceVerifySuccess,
+          verifyMessage: state.faceVerifyMessage,
+          onPressed: logic.onTapFaceVerify,
+        ),
+        Divider(),
+        SizedBox(height: 20),
+        _biometricVerifySection(
+          icon: Icons.fingerprint,
+          title: '指纹验证',
+          buttonText: '验证指纹',
+          isAuthenticating: state.isFingerprintAuthenticating,
+          verifySuccess: state.fingerprintVerifySuccess,
+          verifyMessage: state.fingerprintVerifyMessage,
+          onPressed: logic.onTapFingerprintVerify,
+        ),
       ],
     );
+  }
+
+  Widget _biometricVerifySection({
+    required IconData icon,
+    required String title,
+    required String buttonText,
+    required RxBool isAuthenticating,
+    required RxnBool verifySuccess,
+    required RxString verifyMessage,
+    required VoidCallback onPressed,
+  }) {
+    return Obx(() {
+      final statusText = verifyMessage.value.isEmpty
+          ? '还未验证'
+          : verifyMessage.value;
+
+      return Column(
+        children: [
+          Icon(icon, size: 36, color: Color.fromRGBO(92, 220, 250, 1.0)),
+          SizedBox(height: 8),
+          Text(title),
+          SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: isAuthenticating.value ? null : onPressed,
+            style: ButtonStyle(
+              backgroundColor: WidgetStateColor.resolveWith(
+                (states) => Color.fromRGBO(92, 220, 250, 1.0),
+              ),
+            ),
+            icon: Icon(icon, color: Colors.black87),
+            label: Text(isAuthenticating.value ? '验证中...' : buttonText),
+          ),
+          SizedBox(height: 8),
+          Text(
+            statusText,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: _verifyStatusColor(verifySuccess.value)),
+          ),
+        ],
+      );
+    });
+  }
+
+  Color _verifyStatusColor(bool? verifySuccess) {
+    if (verifySuccess == true) {
+      return Colors.green;
+    } else if (verifySuccess == false) {
+      return Colors.red;
+    }
+    return Colors.grey;
   }
 }

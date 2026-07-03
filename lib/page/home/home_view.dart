@@ -1,6 +1,7 @@
 import 'package:auth_demo/manager/user_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import 'home_logic.dart';
 import 'home_state.dart';
@@ -30,7 +31,16 @@ class HomePage extends StatelessWidget {
             ],
           ),
           width: double.infinity,
-          child: pageContent(),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: pageContent(),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -77,7 +87,24 @@ class HomePage extends StatelessWidget {
           );
         }),
         SizedBox(height: 10),
-        //TODO: 这里想添加一个二维码图片，将totpUri转换为二维码放在这里
+        Obx(() {
+          final secret = state.totpSecretStr.value;
+          if (secret.isEmpty) {
+            return const SizedBox.shrink();
+          }
+
+          final totpUri = logic.buildTOTPAuthUri(secret).toString();
+          return Container(
+            padding: const EdgeInsets.all(12),
+            color: Colors.white,
+            child: QrImageView(
+              data: totpUri,
+              version: QrVersions.auto,
+              size: 200,
+              backgroundColor: Colors.white,
+            ),
+          );
+        }),
         SizedBox(height: 10),
         TextButton(
           onPressed: logic.onClickAddTOTP,

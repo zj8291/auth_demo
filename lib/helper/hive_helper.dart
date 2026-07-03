@@ -72,9 +72,8 @@ class HiveHelper {
     await box.delete(keyStr);
   }
 
-  Future<Box<dynamic>> _openBox() {
-    _initHive();
-
+  Future<Box<dynamic>> _openBox() async {
+    await _initHive();
     final cachedBox = _box;
     if (cachedBox != null && cachedBox.isOpen) {
       return Future.value(cachedBox);

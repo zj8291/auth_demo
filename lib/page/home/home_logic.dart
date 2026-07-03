@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:auth_demo/helper/hive_helper.dart';
 import 'package:auth_demo/manager/user_manager.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -13,7 +16,11 @@ class HomeLogic extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    UserManager.instance.init();
+    unawaited(_init());
+  }
+
+  Future<void> _init() async {
+    await UserManager.instance.init();
     initTOTPSecret();
   }
 
@@ -36,8 +43,8 @@ class HomeLogic extends GetxController {
         await onGenerateTOTPSecret();
       }
 
-      final totpUri = _buildTOTPAuthUri(state.totpSecretStr.value);
-      print("totpUri: ${totpUri}");
+      final totpUri = buildTOTPAuthUri(state.totpSecretStr.value);
+      debugPrint("totpUri: $totpUri");
       final launched = await launchUrl(
         totpUri,
         mode: LaunchMode.externalApplication,
@@ -51,7 +58,7 @@ class HomeLogic extends GetxController {
     }
   }
 
-  Uri _buildTOTPAuthUri(String secret) {
+  Uri buildTOTPAuthUri(String secret) {
     const issuer = 'auth_demo';
     final userId = UserManager.instance.userId.value ?? 'unknown_user';
 

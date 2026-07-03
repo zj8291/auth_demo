@@ -5,10 +5,15 @@ import 'package:uuid/uuid.dart';
 class UserManager {
   RxnString userId = RxnString();
 
-  void init() {
-    userId.value =
-        HiveHelper.instance.get(HiveStorageKey.userId) ?? Uuid().v4();
-    HiveHelper.instance.save(HiveStorageKey.userId, userId.value);
+  Future<void> init() async {
+    final currentUserId =
+        HiveHelper.instance.get<String>(HiveStorageKey.userId) ?? Uuid().v4();
+    userId.value = currentUserId;
+
+    await HiveHelper.instance.save<String>(
+      HiveStorageKey.userId,
+      currentUserId,
+    );
   }
 
   static UserManager? _instance;
